@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
 import "../styles/InicioAdmin.css";
 import logo from "../assets/logo.png";
 import { Bar } from "react-chartjs-2";
 import { FaBoxOpen, FaExclamationTriangle, FaBan } from "react-icons/fa";
+import api from "../api/axiosConfig"; // ✅ conexión centralizada con backend Render
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -43,14 +43,14 @@ function InicioAdmin() {
   const [repuestosMasUsados, setRepuestosMasUsados] = useState([]);
   const navigate = useNavigate();
 
-  // 🔹 Cargar datos del backend
+  // 🔹 Cargar datos del backend Render
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const stockRes = await axios.get("http://localhost:4000/api/repuestos/stock");
+        const stockRes = await api.get("/repuestos/stock");
         setRepuestosStock(stockRes.data || []);
 
-        const usadosRes = await axios.get("http://localhost:4000/api/repuestos/mas-usados");
+        const usadosRes = await api.get("/repuestos/mas-usados");
         setRepuestosMasUsados(usadosRes.data || []);
       } catch (error) {
         console.error("Error al cargar datos del dashboard:", error);
@@ -62,7 +62,9 @@ function InicioAdmin() {
   // 🔹 Agrupar repuestos (y memoizar para estabilidad)
   const { enStock, bajo, agotados } = useMemo(() => {
     const enStock = repuestosStock.filter((r) => Number(r.stock) > 3);
-    const bajo = repuestosStock.filter((r) => Number(r.stock) > 0 && Number(r.stock) <= 3);
+    const bajo = repuestosStock.filter(
+      (r) => Number(r.stock) > 0 && Number(r.stock) <= 3
+    );
     const agotados = repuestosStock.filter((r) => Number(r.stock) === 0);
     return { enStock, bajo, agotados };
   }, [repuestosStock]);
@@ -104,16 +106,24 @@ function InicioAdmin() {
     <div className="admin-container">
       {/* NAVBAR */}
       <nav className="navbar">
-        <img src={logo} alt="Logo Moto Repuestos Alexa" className="navbar-logo" />
+        <img
+          src={logo}
+          alt="Logo Moto Repuestos Alexa"
+          className="navbar-logo"
+        />
         <div className="navbar-center">
-          <Link to="/admin" onClick={recargarInicio}>Inicio</Link>
+          <Link to="/admin" onClick={recargarInicio}>
+            Inicio
+          </Link>
           <Link to="/clientes">Clientes/Motos</Link>
           <Link to="/servicios">Servicios</Link>
           <Link to="/repuestos">Repuestos</Link>
           <Link to="/citas">Citas</Link>
           <Link to="/historial">Historial</Link>
         </div>
-        <button className="btn-logout" onClick={cerrarSesion}>Cerrar sesión</button>
+        <button className="btn-logout" onClick={cerrarSesion}>
+          Cerrar sesión
+        </button>
       </nav>
 
       {/* DASHBOARD */}

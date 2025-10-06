@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
 import { FaArrowLeft } from "react-icons/fa";
 import { toast, ToastContainer } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import SearchBar from "../components/SearchBar";
 import "../styles/Citas.css";
+import api from "../api/axiosConfig"; // ✅ conexión centralizada con variable de entorno
 
 function Citas() {
   const navigate = useNavigate();
@@ -33,15 +33,16 @@ function Citas() {
   const cargarDatos = async () => {
     try {
       const [resClientes, resMotos, resCitas] = await Promise.all([
-        axios.get("http://localhost:4000/api/clientes"),
-        axios.get("http://localhost:4000/api/motos"),
-        axios.get("http://localhost:4000/api/citas"),
+        api.get("/clientes"),
+        api.get("/motos"),
+        api.get("/citas"),
       ]);
       setClientes(resClientes.data);
       setMotos(resMotos.data);
       setCitas(resCitas.data);
     } catch (err) {
-      console.error(err);
+      console.error("Error al cargar los datos:", err);
+      toast.error("❌ Error al cargar los datos", { theme: "dark" });
     }
   };
 
@@ -59,7 +60,13 @@ function Citas() {
   };
 
   const registrarCita = async () => {
-    if (!cita.id_cliente || !cita.id_moto || !cita.fecha_cita || !cita.hora_cita || !cita.motivo) {
+    if (
+      !cita.id_cliente ||
+      !cita.id_moto ||
+      !cita.fecha_cita ||
+      !cita.hora_cita ||
+      !cita.motivo
+    ) {
       return toast.warning("⚠️ Todos los campos son obligatorios", { theme: "dark" });
     }
 
@@ -70,7 +77,7 @@ function Citas() {
     };
 
     try {
-      await axios.post("http://localhost:4000/api/citas", body);
+      await api.post("/citas", body);
       toast.success("✅ Cita registrada correctamente", { theme: "dark" });
       resetForm();
       cargarDatos();
@@ -82,8 +89,7 @@ function Citas() {
 
   const actualizarCita = async () => {
     if (!cita.id_cita) {
-      toast.warning("⚠️ Selecciona una cita primero", { theme: "dark" });
-      return;
+      return toast.warning("⚠️ Selecciona una cita primero", { theme: "dark" });
     }
 
     const body = {
@@ -93,7 +99,7 @@ function Citas() {
     };
 
     try {
-      await axios.put(`http://localhost:4000/api/citas/${cita.id_cita}`, body);
+      await api.put(`/citas/${cita.id_cita}`, body);
       toast.success("✏️ Cita actualizada correctamente", { theme: "dark" });
       resetForm();
       cargarDatos();
@@ -103,7 +109,6 @@ function Citas() {
     }
   };
 
-  // 🔹 Eliminar cita con SweetAlert2
   const eliminarCita = async (id) => {
     Swal.fire({
       title: "¿Eliminar esta cita?",
@@ -119,7 +124,7 @@ function Citas() {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          await axios.delete(`http://localhost:4000/api/citas/${id}`);
+          await api.delete(`/citas/${id}`);
           Swal.fire({
             title: "Eliminada",
             text: "La cita ha sido eliminada correctamente",
@@ -181,7 +186,6 @@ function Citas() {
 
   return (
     <div className="citas-container">
-      {/* 🔹 BOTÓN REGRESAR (cambio aplicado) */}
       <button
         className="btn-back"
         onClick={() => {
@@ -198,7 +202,6 @@ function Citas() {
         <FaArrowLeft /> Regresar
       </button>
 
-      {/* TÍTULO Y BARRA DE BÚSQUEDA */}
       <div className="titulo-busqueda">
         <h1 className="titulo-citas">Citas</h1>
         <SearchBar
@@ -209,9 +212,7 @@ function Citas() {
         />
       </div>
 
-      {/* CONTENIDO */}
       <div className="citas-content">
-        {/* VTABS */}
         <div className="vtabs">
           <button
             className={selectedTab === "registrar" ? "active" : ""}
@@ -227,7 +228,6 @@ function Citas() {
           </button>
         </div>
 
-        {/* FORMULARIO / TABLA */}
         <div className="formulario glass-card">
           {selectedTab === "registrar" && (
             <form onSubmit={(e) => e.preventDefault()}>

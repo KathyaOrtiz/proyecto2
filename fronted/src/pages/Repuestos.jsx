@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { FaArrowLeft, FaSearch } from "react-icons/fa";
+import { FaArrowLeft } from "react-icons/fa";
 import "../styles/Repuestos.css";
-import { showError, showSuccess, showConfirm } from "../utils/alertConfig";
+import { showConfirm } from "../utils/alertConfig";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import SearchBar from "../components/SearchBar";
 import { validarCampos } from "../hooks/useValidaciones";
 import { useNavigate } from "react-router-dom";
-
-const API = "http://localhost:4000/api/repuestos";
+import api from "../api/axiosConfig"; // ✅ conexión centralizada con backend Render
 
 function Repuestos() {
   const [selectedTab, setSelectedTab] = useState("registrar");
@@ -24,28 +23,26 @@ function Repuestos() {
     precio_unitario: "",
   });
 
-  // Cargar lista al abrir
+  // 🔹 Cargar lista de repuestos
   useEffect(() => {
     cargarRepuestos();
   }, []);
 
   const cargarRepuestos = async () => {
     try {
-      const res = await fetch(API);
-      const data = await res.json();
-      setRepuestos(data);
+      const res = await api.get("/repuestos");
+      setRepuestos(res.data);
     } catch (err) {
       console.error("Error cargando repuestos:", err);
+      toast.error("❌ Error al cargar repuestos", { theme: "dark" });
     }
   };
 
   const buscarRepuesto = async () => {
     if (!search) return;
-
     try {
-      const res = await fetch(`${API}/nombre/${search}`);
-      if (!res.ok) throw new Error("No encontrado");
-      const data = await res.json();
+      const res = await api.get(`/repuestos/nombre/${search}`);
+      const data = res.data;
 
       if (Array.isArray(data)) {
         const ordenados = data.sort((a, b) => a.id_repuesto - b.id_repuesto);
@@ -62,15 +59,11 @@ function Repuestos() {
         setSelectedTab("registrar");
       }
     } catch (e) {
-      toast.error("❌ Repuesto no encontrado", {
-        position: "bottom-right",
-        autoClose: 3000,
-        theme: "dark",
-      });
+      toast.error("❌ Repuesto no encontrado", { theme: "dark" });
     }
   };
 
-  // Handlers de inputs
+  // 🔹 Manejadores de inputs
   const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
 
@@ -81,137 +74,91 @@ function Repuestos() {
     precio_unitario: { requerido: true, numero: true, minNumero: 1 },
   };
 
-  // Registrar
+  // 🔹 Registrar repuesto
   const registrar = async () => {
-    const { nombre, descripcion, cantidad, precio_unitario } = formData;
-
     const error = validarCampos(formData, reglasRepuesto);
     if (error) {
-      return toast.error(error, { position: "bottom-right", autoClose: 3000, theme: "dark" });
+      return toast.error(error, { theme: "dark" });
     }
 
     try {
-      const res = await fetch(API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nombre,
-          descripcion,
-          cantidad: Number(cantidad),
-          precio_unitario: Number(precio_unitario),
-        }),
-      });
-      if (!res.ok) throw new Error("error");
-
-      toast.success("✅ Repuesto registrado correctamente", {
-        position: "bottom-right",
-        autoClose: 3000,
-        theme: "dark",
+      await api.post("/repuestos", {
+        nombre: formData.nombre,
+        descripcion: formData.descripcion,
+        cantidad: Number(formData.cantidad),
+        precio_unitario: Number(formData.precio_unitario),
       });
 
+      toast.success("✅ Repuesto registrado correctamente", { theme: "dark" });
       await cargarRepuestos();
       resetForm();
       setSelectedTab("lista");
     } catch (e) {
       console.error(e);
-      toast.error("❌ Error al registrar", {
-        position: "bottom-right",
-        autoClose: 3000,
-        theme: "dark",
-      });
+      toast.error("❌ Error al registrar repuesto", { theme: "dark" });
     }
   };
 
-  // Actualizar
+  // 🔹 Actualizar repuesto
   const actualizar = async () => {
-    const { id_repuesto, nombre, descripcion, cantidad, precio_unitario } = formData;
+    const { id_repuesto } = formData;
     if (!id_repuesto) {
-      return toast.error("⚠️ Primero selecciona o busca un repuesto.", {
-        position: "bottom-right",
-        autoClose: 3000,
+      return toast.warning("⚠️ Primero selecciona o busca un repuesto.", {
         theme: "dark",
       });
     }
 
     const error = validarCampos(formData, reglasRepuesto);
     if (error) {
-      return toast.error(error, {
-        position: "bottom-right",
-        autoClose: 3000,
-        theme: "dark",
-      });
+      return toast.error(error, { theme: "dark" });
     }
 
     try {
-      const res = await fetch(`${API}/${id_repuesto}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nombre,
-          descripcion,
-          cantidad: Number(cantidad),
-          precio_unitario: Number(precio_unitario),
-        }),
-      });
-      if (!res.ok) throw new Error("error");
-
-      toast.success("✏️ Repuesto actualizado", {
-        position: "bottom-right",
-        autoClose: 3000,
-        theme: "dark",
+      await api.put(`/repuestos/${id_repuesto}`, {
+        nombre: formData.nombre,
+        descripcion: formData.descripcion,
+        cantidad: Number(formData.cantidad),
+        precio_unitario: Number(formData.precio_unitario),
       });
 
+      toast.success("✏️ Repuesto actualizado correctamente", { theme: "dark" });
       await cargarRepuestos();
       resetForm();
       setSelectedTab("lista");
     } catch (e) {
       console.error(e);
-      toast.error("❌ Error al actualizar", {
-        position: "bottom-right",
-        autoClose: 3000,
-        theme: "dark",
-      });
+      toast.error("❌ Error al actualizar repuesto", { theme: "dark" });
     }
   };
 
-  // Eliminar
+  // 🔹 Eliminar repuesto
   const eliminar = async () => {
     const { id_repuesto } = formData;
     if (!id_repuesto) {
-      return toast.info("⚠️ Primero busca o selecciona un repuesto.", {
-        position: "bottom-right",
-        autoClose: 3000,
+      return toast.warning("⚠️ Primero selecciona un repuesto.", {
         theme: "dark",
       });
     }
 
-    const result = await showConfirm("¿Eliminar repuesto?", "Esta acción no se puede deshacer");
+    const result = await showConfirm(
+      "¿Eliminar repuesto?",
+      "Esta acción no se puede deshacer"
+    );
     if (!result.isConfirmed) return;
 
     try {
-      const res = await fetch(`${API}/${id_repuesto}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("error");
-
-      toast.success("🗑️ Repuesto eliminado", {
-        position: "bottom-right",
-        autoClose: 3000,
-        theme: "dark",
-      });
-
+      await api.delete(`/repuestos/${id_repuesto}`);
+      toast.success("🗑️ Repuesto eliminado", { theme: "dark" });
       await cargarRepuestos();
       resetForm();
       setSelectedTab("lista");
     } catch (e) {
       console.error(e);
-      toast.error("❌ Error al eliminar", {
-        position: "bottom-right",
-        autoClose: 3000,
-        theme: "dark",
-      });
+      toast.error("❌ Error al eliminar repuesto", { theme: "dark" });
     }
   };
 
-  // Reset
+  // 🔹 Reset formulario
   const resetForm = () =>
     setFormData({
       id_repuesto: "",
@@ -229,27 +176,22 @@ function Repuestos() {
 
   return (
     <div className="repuestos-container">
-      {/* Header */}
+      {/* HEADER */}
       <div className="repuestos-header">
-        {/* 🔹 CAMBIO AQUÍ */}
         <button
           className="btn-back"
           onClick={() => {
             const usuario = JSON.parse(localStorage.getItem("usuario"));
-            if (usuario?.rol === "admin") {
-              navigate("/admin");
-            } else if (usuario?.rol === "mecanico") {
-              navigate("/mecanico");
-            } else {
-              navigate("/login");
-            }
+            if (usuario?.rol === "admin") navigate("/admin");
+            else if (usuario?.rol === "mecanico") navigate("/mecanico");
+            else navigate("/login");
           }}
         >
           <FaArrowLeft /> Regresar
         </button>
 
         <SearchBar
-          placeholder="Buscar repuesto por ID o nombre..."
+          placeholder="Buscar repuesto por nombre..."
           value={search}
           onChange={setSearch}
           onSearch={buscarRepuesto}
@@ -259,7 +201,7 @@ function Repuestos() {
       <h1 className="repuestos-title">Repuestos</h1>
 
       <div className="repuestos-content">
-        {/* VTabs */}
+        {/* VTABS */}
         <div className="vtabs">
           <button
             className={selectedTab === "registrar" ? "active" : ""}
@@ -275,7 +217,7 @@ function Repuestos() {
           </button>
         </div>
 
-        {/* Card */}
+        {/* CARD PRINCIPAL */}
         <div className="formulario glass-card">
           {selectedTab === "registrar" && (
             <form onSubmit={(e) => e.preventDefault()}>
@@ -373,7 +315,9 @@ function Repuestos() {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan="5">No hay repuestos que coincidan con la búsqueda.</td>
+                      <td colSpan="5">
+                        No hay repuestos que coincidan con la búsqueda.
+                      </td>
                     </tr>
                   )}
                 </tbody>

@@ -23,7 +23,12 @@ function Home() {
         {/* Columna izquierda */}
         <div className="left-content">
           <h1 className="home-title">MOTO REPUESTOS ALEXA</h1>
-          <img src={portada} alt="Imagen del taller" className="home-image" />
+          <img
+            src={portada}
+            alt="Imagen del taller"
+            className="home-image"
+            loading="lazy"
+          />
           <button
             className="home-button"
             onClick={() => navigate("/login")}
@@ -32,7 +37,7 @@ function Home() {
           </button>
         </div>
 
-        {/* Columna derecha: una sola card */}
+        {/* Columna derecha: card con servicios y horarios */}
         <div className="right-content">
           <div className="glass-card">
             <h2>Servicios</h2>

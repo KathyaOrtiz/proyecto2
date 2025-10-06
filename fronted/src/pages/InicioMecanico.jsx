@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
 import "../styles/InicioMecanico.css";
 import logo from "../assets/logo.png";
 import { Bar } from "react-chartjs-2";
+import api from "../api/axiosConfig"; // ✅ conexión centralizada con Render
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -22,10 +22,11 @@ function InicioMecanico() {
   const registrosPorPagina = 6;
   const navigate = useNavigate();
 
+  // 🔹 Cargar servicios desde el backend en Render
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await axios.get("http://localhost:4000/api/servicios");
+        const res = await api.get("/servicios");
         const ordenados = res.data.sort(
           (a, b) => new Date(b.fecha_ingreso) - new Date(a.fecha_ingreso)
         );
@@ -42,7 +43,7 @@ function InicioMecanico() {
   const enProceso = servicios.filter((s) => s.estado === "En proceso").length;
   const finalizados = servicios.filter((s) => s.estado === "Finalizado").length;
 
-  // 🔹 Servicios por día (compatible con cualquier formato de fecha)
+  // 🔹 Agrupar servicios por día
   const serviciosPorDia = {};
   servicios.forEach((s) => {
     if (s.fecha_ingreso) {
@@ -51,7 +52,7 @@ function InicioMecanico() {
         .split("T")[0]
         .split("-")
         .reverse()
-        .join("/"); // ✅ formato dd/mm/yyyy
+        .join("/"); // formato dd/mm/yyyy
       serviciosPorDia[fecha] = (serviciosPorDia[fecha] || 0) + 1;
     }
   });
@@ -93,7 +94,11 @@ function InicioMecanico() {
     <div className="mecanico-container">
       {/* NAVBAR */}
       <nav className="navbar">
-        <img src={logo} alt="Logo Moto Repuestos Alexa" className="navbar-logo" />
+        <img
+          src={logo}
+          alt="Logo Moto Repuestos Alexa"
+          className="navbar-logo"
+        />
         <div className="navbar-center">
           <Link to="/mecanico" onClick={recargarInicio}>
             Inicio
@@ -179,7 +184,8 @@ function InicioMecanico() {
                 ◀ Anterior
               </button>
               <span>
-                Página {pagina + 1} de {Math.ceil(servicios.length / registrosPorPagina)}
+                Página {pagina + 1} de{" "}
+                {Math.ceil(servicios.length / registrosPorPagina)}
               </span>
               <button
                 onClick={() =>

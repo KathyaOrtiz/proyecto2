@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
 import "../styles/Login.css";
 import logo from "../assets/logo.png";
+import api from "../api/axiosConfig"; // ✅ conexión centralizada con Render
 
 function Login() {
   const [usuario, setUsuario] = useState("");
@@ -13,7 +13,7 @@ function Login() {
     e.preventDefault();
 
     try {
-      const res = await axios.post("http://localhost:4000/api/login", {
+      const res = await api.post("/login", {
         usuario,
         contrasena,
       });
@@ -24,11 +24,11 @@ function Login() {
         // Guardar token
         localStorage.setItem("token", res.data.token);
 
-        // Guardar datos de usuario con id_usuario
+        // Guardar datos de usuario
         localStorage.setItem(
           "usuario",
           JSON.stringify({
-            id_usuario: res.data.user.id_usuario,     // 👈 ahora sí existe
+            id_usuario: res.data.user.id_usuario,
             nombre_usuario: res.data.user.usuario,
             rol: res.data.user.rol,
           })
@@ -47,16 +47,22 @@ function Login() {
       }
     } catch (error) {
       console.error("Error en login:", error);
-      alert("Credenciales inválidas");
+      alert("❌ Credenciales inválidas o error de conexión con el servidor");
     }
   };
 
   return (
     <div className="login-container">
+      {/* NAVBAR */}
       <nav className="navbar">
-        <img src={logo} alt="Logo Moto Repuestos Alexa" className="navbar-logo" />
+        <img
+          src={logo}
+          alt="Logo Moto Repuestos Alexa"
+          className="navbar-logo"
+        />
       </nav>
 
+      {/* FORMULARIO LOGIN */}
       <div className="login-card">
         <h2>Iniciar Sesión</h2>
         <form onSubmit={handleLogin}>
@@ -67,6 +73,7 @@ function Login() {
               placeholder="Usuario"
               value={usuario}
               onChange={(e) => setUsuario(e.target.value)}
+              required
             />
           </div>
 
@@ -77,6 +84,7 @@ function Login() {
               placeholder="Contraseña"
               value={contrasena}
               onChange={(e) => setContrasena(e.target.value)}
+              required
             />
           </div>
 

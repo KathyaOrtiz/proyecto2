@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { FaArrowLeft } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
 import "../styles/Historial.css";
 import { toast } from "react-toastify";
 import SearchBar from "../components/SearchBar";
+import api from "../api/axiosConfig"; // ✅ conexión centralizada
 
 function Historial() {
   const navigate = useNavigate();
@@ -28,11 +28,12 @@ function Historial() {
   const cargarDatos = async () => {
     try {
       const [servRes, repRes] = await Promise.all([
-        axios.get("http://localhost:4000/api/servicios/con-detalles"),
-        axios.get("http://localhost:4000/api/repuestos"),
+        api.get("/servicios/con-detalles"),
+        api.get("/repuestos"),
       ]);
       const ordenados = [...servRes.data].sort(
-        (a, b) => new Date(b.fecha_ingreso || 0) - new Date(a.fecha_ingreso || 0)
+        (a, b) =>
+          new Date(b.fecha_ingreso || 0) - new Date(a.fecha_ingreso || 0)
       );
       setServicios(ordenados);
       setRepuestos(repRes.data);
@@ -73,7 +74,8 @@ function Historial() {
     });
   }, [busqueda, servicios]);
 
-  const totalPaginas = Math.ceil(serviciosFiltrados.length / registrosPorPagina) || 1;
+  const totalPaginas =
+    Math.ceil(serviciosFiltrados.length / registrosPorPagina) || 1;
   const indiceInicial = (paginaActual - 1) * registrosPorPagina;
   const indiceFinal = indiceInicial + registrosPorPagina;
   const serviciosPagina = serviciosFiltrados.slice(indiceInicial, indiceFinal);
@@ -86,13 +88,17 @@ function Historial() {
     if (!idServicio)
       return toast.warning("⚠️ Selecciona un servicio.", { theme: "dark" });
     if (!repuestoTexto || !idRepuesto)
-      return toast.warning("⚠️ Elige un repuesto de la lista.", { theme: "dark" });
+      return toast.warning("⚠️ Elige un repuesto de la lista.", {
+        theme: "dark",
+      });
     const cant = Number(cantidad);
     if (!cant || cant <= 0)
-      return toast.warning("⚠️ Ingresa una cantidad válida.", { theme: "dark" });
+      return toast.warning("⚠️ Ingresa una cantidad válida.", {
+        theme: "dark",
+      });
 
     try {
-      await axios.post("http://localhost:4000/api/detalles", {
+      await api.post("/detalles", {
         id_servicio: Number(idServicio),
         id_repuesto: Number(idRepuesto),
         cantidad: cant,
@@ -113,7 +119,7 @@ function Historial() {
 
   return (
     <div className="historial-container">
-      {/* 🔹 BOTÓN REGRESAR ACTUALIZADO */}
+      {/* 🔹 BOTÓN REGRESAR */}
       <button
         className="btn-back"
         onClick={() => {
@@ -220,7 +226,10 @@ function Historial() {
         <div className="historial-form">
           <h2>Agregar repuesto a un servicio</h2>
 
-          <select value={idServicio} onChange={(e) => setIdServicio(e.target.value)}>
+          <select
+            value={idServicio}
+            onChange={(e) => setIdServicio(e.target.value)}
+          >
             <option value="">Selecciona un servicio</option>
             {servicios.map((s) => (
               <option key={s.id_servicio} value={s.id_servicio}>

@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
 import "../styles/Servicio.css";
 import SearchBar from "../components/SearchBar";
 import { toast, ToastContainer } from "react-toastify";
 import { validarCampos } from "../hooks/useValidaciones";
 import { showConfirm } from "../utils/alertConfig";
 import { useNavigate } from "react-router-dom";
+import api from "../api/axiosConfig"; // ✅ conexión centralizada con Render
 
 function Servicio() {
   const [servicio, setServicio] = useState({
@@ -16,7 +16,7 @@ function Servicio() {
     estado: "",
     enlace_seguimiento: "",
     id_moto: "",
-    id_usuario: ""
+    id_usuario: "",
   });
 
   const navigate = useNavigate();
@@ -27,18 +27,27 @@ function Servicio() {
   const [sugerencias, setSugerencias] = useState([]);
   const [editMode, setEditMode] = useState(false);
 
+  // 🔹 Cargar motos y usuarios
   useEffect(() => {
-    axios.get("http://localhost:4000/api/motos")
-      .then(res => setMotos(res.data))
-      .catch(err => console.error(err));
+    const fetchData = async () => {
+      try {
+        const [resMotos, resUsuarios] = await Promise.all([
+          api.get("/motos"),
+          api.get("/usuarios"),
+        ]);
+        setMotos(resMotos.data);
+        setUsuarios(resUsuarios.data);
+      } catch (error) {
+        console.error("Error cargando datos iniciales:", error);
+        toast.error("❌ Error al cargar datos iniciales", { theme: "dark" });
+      }
+    };
 
-    axios.get("http://localhost:4000/api/usuarios")
-      .then(res => setUsuarios(res.data))
-      .catch(err => console.error(err));
+    fetchData();
 
     const sesion = JSON.parse(localStorage.getItem("usuario"));
     if (sesion?.id_usuario) {
-      setServicio(prev => ({ ...prev, id_usuario: sesion.id_usuario }));
+      setServicio((prev) => ({ ...prev, id_usuario: sesion.id_usuario }));
     }
   }, []);
 
@@ -52,22 +61,22 @@ function Servicio() {
     fecha_ingreso: { requerido: true, fechaNoFutura: true },
     fecha_salida: { fechaMayorIgual: "fecha_ingreso" },
     estado: { requerido: true },
-    id_moto: { requerido: true }
+    id_moto: { requerido: true },
   };
 
+  // 🔹 Registrar servicio
   const handleSubmit = async () => {
     const sesion = JSON.parse(localStorage.getItem("usuario"));
-    if (sesion?.id_usuario) {
-      servicio.id_usuario = sesion.id_usuario;
-    } else {
-      return toast.error("⚠️ No hay sesión activa. Inicia sesión nuevamente.", { theme: "dark" });
-    }
+    if (!sesion?.id_usuario)
+      return toast.error("⚠️ No hay sesión activa. Inicia sesión nuevamente.", {
+        theme: "dark",
+      });
 
     const error = validarCampos(servicio, reglasServicio);
     if (error) return toast.warning(error, { theme: "dark" });
 
     try {
-      await axios.post("http://localhost:4000/api/servicios", servicio);
+      await api.post("/servicios", { ...servicio, id_usuario: sesion.id_usuario });
       toast.success("✅ Servicio registrado correctamente", { theme: "dark" });
       resetForm();
       setEditMode(false);
@@ -77,19 +86,24 @@ function Servicio() {
     }
   };
 
+  // 🔹 Buscar servicio
   const buscarServicio = async () => {
-    if (!search) return toast.info("⚠️ Ingresa un criterio de búsqueda", { theme: "dark" });
+    if (!search)
+      return toast.info("⚠️ Ingresa un criterio de búsqueda", { theme: "dark" });
 
     try {
-      const res = await axios.get(`http://localhost:4000/api/servicios/${search}`);
+      const res = await api.get(`/servicios/${search}`);
+      const data = res.data;
+
       setServicio({
-        ...res.data,
-        fecha_ingreso: res.data.fecha_ingreso?.split("T")[0] || "",
-        fecha_salida: res.data.fecha_salida ? res.data.fecha_salida.split("T")[0] : "",
-        id_moto: res.data.moto?.id_moto ? Number(res.data.moto.id_moto) : "",
-        id_usuario: res.data.usuario?.id_usuario ? Number(res.data.usuario.id_usuario) : ""
+        ...data,
+        fecha_ingreso: data.fecha_ingreso?.split("T")[0] || "",
+        fecha_salida: data.fecha_salida ? data.fecha_salida.split("T")[0] : "",
+        id_moto: data.moto?.id_moto ? Number(data.moto.id_moto) : "",
+        id_usuario: data.usuario?.id_usuario ? Number(data.usuario.id_usuario) : "",
       });
-      if (res.data.moto?.cliente) setDueno(res.data.moto.cliente.nombre);
+
+      if (data.moto?.cliente) setDueno(data.moto.cliente.nombre);
       setEditMode(true);
       toast.success("✅ Servicio encontrado", { theme: "dark" });
     } catch (error) {
@@ -98,12 +112,13 @@ function Servicio() {
     }
   };
 
+  // 🔹 Buscar sugerencias
   const buscarSugerencias = async (texto) => {
     setSearch(texto);
     if (texto.length < 2) return setSugerencias([]);
 
     try {
-      const res = await axios.get("http://localhost:4000/api/servicios");
+      const res = await api.get("/servicios");
       const filtrados = res.data.filter((s) =>
         s.descripcion.toLowerCase().includes(texto.toLowerCase())
       );
@@ -119,7 +134,7 @@ function Servicio() {
       fecha_ingreso: serv.fecha_ingreso?.split("T")[0] || "",
       fecha_salida: serv.fecha_salida ? serv.fecha_salida.split("T")[0] : "",
       id_moto: serv.moto?.id_moto ? Number(serv.moto.id_moto) : "",
-      id_usuario: serv.usuario?.id_usuario ? Number(serv.usuario.id_usuario) : ""
+      id_usuario: serv.usuario?.id_usuario ? Number(serv.usuario.id_usuario) : "",
     });
     if (serv.moto?.cliente) setDueno(serv.moto.cliente.nombre);
     setEditMode(true);
@@ -127,57 +142,50 @@ function Servicio() {
     setSearch(serv.descripcion);
   };
 
+  // 🔹 Actualizar servicio
   const actualizarServicio = async () => {
-    if (!servicio.id_servicio) {
-      return toast.warning("⚠️ Primero selecciona un servicio.", { theme: "dark" });
-    }
+    if (!servicio.id_servicio)
+      return toast.warning("⚠️ Primero selecciona un servicio.", {
+        theme: "dark",
+      });
 
     const error = validarCampos(servicio, reglasServicio);
     if (error) return toast.warning(error, { theme: "dark" });
 
-    const toastId = toast.success("✏️ Servicio actualizado correctamente", { theme: "dark" });
-
     try {
-      await axios.put(`http://localhost:4000/api/servicios/${servicio.id_servicio}`, servicio);
+      await api.put(`/servicios/${servicio.id_servicio}`, servicio);
+      toast.success("✏️ Servicio actualizado correctamente", { theme: "dark" });
       resetForm();
       setEditMode(false);
     } catch (error) {
       console.error(error);
-      toast.update(toastId, {
-        render: "❌ Error al actualizar el servicio",
-        type: "error",
-        isLoading: false,
-        autoClose: 3000,
-        theme: "dark",
-      });
+      toast.error("❌ Error al actualizar el servicio", { theme: "dark" });
     }
   };
 
+  // 🔹 Eliminar servicio
   const eliminarServicio = async () => {
-    if (!servicio.id_servicio) {
+    if (!servicio.id_servicio)
       return toast.info("⚠️ Primero selecciona un servicio.", { theme: "dark" });
-    }
 
-    const result = await showConfirm("¿Eliminar servicio?", "Esta acción no se puede deshacer");
+    const result = await showConfirm(
+      "¿Eliminar servicio?",
+      "Esta acción no se puede deshacer"
+    );
     if (!result.isConfirmed) return;
 
-    const toastId = toast.success("🗑️ Servicio eliminado", { theme: "dark" });
     try {
-      await axios.delete(`http://localhost:4000/api/servicios/${servicio.id_servicio}`);
+      await api.delete(`/servicios/${servicio.id_servicio}`);
+      toast.success("🗑️ Servicio eliminado", { theme: "dark" });
       resetForm();
       setEditMode(false);
     } catch (error) {
       console.error(error);
-      toast.update(toastId, {
-        render: "❌ Error al eliminar el servicio",
-        type: "error",
-        isLoading: false,
-        autoClose: 3000,
-        theme: "dark",
-      });
+      toast.error("❌ Error al eliminar el servicio", { theme: "dark" });
     }
   };
 
+  // 🔹 Reset
   const resetForm = () => {
     setServicio({
       descripcion: "",
@@ -187,7 +195,7 @@ function Servicio() {
       estado: "",
       enlace_seguimiento: "",
       id_moto: "",
-      id_usuario: ""
+      id_usuario: "",
     });
     setDueno("");
     setEditMode(false);
@@ -197,19 +205,15 @@ function Servicio() {
 
   return (
     <div className="servicio-container">
+      {/* HEADER */}
       <div className="servicio-header">
-        {/* 🔹 CAMBIO APLICADO AQUÍ */}
         <button
           className="btn-back"
           onClick={() => {
             const usuario = JSON.parse(localStorage.getItem("usuario"));
-            if (usuario?.rol === "admin") {
-              navigate("/admin");
-            } else if (usuario?.rol === "mecanico") {
-              navigate("/mecanico");
-            } else {
-              navigate("/login");
-            }
+            if (usuario?.rol === "admin") navigate("/admin");
+            else if (usuario?.rol === "mecanico") navigate("/mecanico");
+            else navigate("/login");
           }}
         >
           ← Regresar
@@ -236,6 +240,7 @@ function Servicio() {
 
       <h1>{editMode ? "Editar Servicio" : "Registrar Servicio"}</h1>
 
+      {/* FORMULARIO */}
       <div className="servicio-content">
         <div className="form-servicio glass-card">
           <form onSubmit={(e) => e.preventDefault()}>
@@ -247,7 +252,11 @@ function Servicio() {
               onChange={handleChange}
             />
 
-            <select name="tipo_servicio" value={servicio.tipo_servicio} onChange={handleChange}>
+            <select
+              name="tipo_servicio"
+              value={servicio.tipo_servicio}
+              onChange={handleChange}
+            >
               <option value="">Tipo de Servicio</option>
               <option value="Mantenimiento">Mantenimiento</option>
               <option value="Reparación">Reparación</option>
@@ -255,8 +264,18 @@ function Servicio() {
               <option value="Sistema eléctrico">Sistema Eléctrico</option>
             </select>
 
-            <input type="date" name="fecha_ingreso" value={servicio.fecha_ingreso} onChange={handleChange} />
-            <input type="date" name="fecha_salida" value={servicio.fecha_salida} onChange={handleChange} />
+            <input
+              type="date"
+              name="fecha_ingreso"
+              value={servicio.fecha_ingreso}
+              onChange={handleChange}
+            />
+            <input
+              type="date"
+              name="fecha_salida"
+              value={servicio.fecha_salida}
+              onChange={handleChange}
+            />
 
             <select name="estado" value={servicio.estado} onChange={handleChange}>
               <option value="">Estado</option>
@@ -268,23 +287,32 @@ function Servicio() {
             <select
               name="id_moto"
               value={servicio.id_moto || ""}
-              onChange={(e) => setServicio({ ...servicio, id_moto: Number(e.target.value) })}
+              onChange={(e) =>
+                setServicio({ ...servicio, id_moto: Number(e.target.value) })
+              }
             >
               <option value="">Seleccione una moto</option>
               {motos.map((m) => (
                 <option key={m.id_moto} value={m.id_moto}>
-                  {m.marca} {m.modelo} – {m.cliente ? m.cliente.nombre : "Sin dueño"}
+                  {m.marca} {m.modelo} –{" "}
+                  {m.cliente ? m.cliente.nombre : "Sin dueño"}
                 </option>
               ))}
             </select>
 
             <div className="form-buttons">
               {!editMode ? (
-                <button type="button" onClick={handleSubmit}>Registrar</button>
+                <button type="button" onClick={handleSubmit}>
+                  Registrar
+                </button>
               ) : (
                 <>
-                  <button type="button" onClick={actualizarServicio}>Actualizar</button>
-                  <button type="button" onClick={eliminarServicio}>Eliminar</button>
+                  <button type="button" onClick={actualizarServicio}>
+                    Actualizar
+                  </button>
+                  <button type="button" onClick={eliminarServicio}>
+                    Eliminar
+                  </button>
                 </>
               )}
             </div>
