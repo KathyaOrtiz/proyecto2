@@ -1,0 +1,231 @@
+/* ==============================
+   ESTILO GENERAL DEL DASHBOARD
+   ============================== */
+
+.mecanico-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(160deg, #0f0f0f, #1a1a1a, #121212);
+  color: #fff;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  overflow-x: hidden;
+}
+
+/* ==============================
+   NAVBAR
+   ============================== */
+.navbar {
+  background: #fff;
+  padding: 0.8rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.navbar-logo {
+  height: 120px;
+}
+
+.navbar-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+}
+
+.navbar-center a {
+  text-decoration: none;
+  color: #222;
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+.navbar-center a:hover {
+  color: #00bfa6;
+}
+
+/* ==============================
+   BOTÓN CERRAR SESIÓN
+   ============================== */
+.btn-logout {
+  background: #e63946;
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.btn-logout:hover {
+  background: #c62828;
+  transform: scale(1.05);
+}
+
+/* ==============================
+   DASHBOARD
+   ============================== */
+.dashboard {
+  flex: 1;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ==============================
+   TARJETAS DE ESTADO
+   ============================== */
+.service-cards {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  width: 100%;
+  max-width: 1200px;
+}
+
+.service-card {
+  flex: 1;
+  padding: 1.5rem;
+  border-radius: 12px;
+  font-weight: bold;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  color: #fff;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.service-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.5);
+}
+
+.service-card.pending {
+  background: #f4d35e;
+  color: #222;
+}
+
+.service-card.in-progress {
+  background: #2196f3;
+}
+
+.service-card.finished {
+  background: #2ecc71;
+}
+
+/* ==============================
+   SECCIÓN DE TABLA + GRÁFICA
+   ============================== */
+.data-section {
+  display: flex;
+  gap: 2rem;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 1200px;
+}
+
+/* ==============================
+   TARJETAS (CARD GLASS)
+   ============================== */
+.glass-card {
+  flex: 1;
+  padding: 1.5rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  height: 430px; /* altura controlada */
+  overflow: hidden;
+}
+
+.glass-card h2 {
+  color: #00bfa6;
+  text-align: center;
+  margin-bottom: 1rem;
+  font-size: 1.3rem;
+}
+
+/* ==============================
+   TABLA CON SCROLL INTERNO
+   ============================== */
+.scroll-table {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #00bfa6 #1b1b1b;
+  margin-bottom: 1rem; /* espacio para la paginación */
+}
+
+.scroll-table::-webkit-scrollbar {
+  width: 8px;
+}
+.scroll-table::-webkit-scrollbar-thumb {
+  background-color: #00bfa6;
+  border-radius: 10px;
+}
+
+.table-glass {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-glass th, .table-glass td {
+  padding: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  text-align: left;
+}
+
+.table-glass th {
+  background: rgba(255, 255, 255, 0.08);
+  color: #00bfa6;
+}
+
+/* ==============================
+   PAGINACIÓN
+   ============================== */
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+}
+
+.pagination button {
+  background: #00bfa6;
+  color: #111;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.3s ease;
+}
+
+.pagination button:hover {
+  background: #009c8c;
+}
+
+.pagination span {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ==============================
+   GRÁFICA
+   ============================== */
+.chart-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 430px; /* igual altura a la tabla */
+}
+
+.chart-container canvas {
+  flex: 1;
+  max-height: 100%;
+}

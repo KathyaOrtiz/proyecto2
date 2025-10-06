@@ -1,0 +1,172 @@
+/* ===== RESET GENERAL ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: "Segoe UI", sans-serif;
+  background: linear-gradient(135deg, #111111, #1e1e1e, #3b1c1c);
+  overflow: hidden; /* sin scroll */
+}
+
+/* ===== CONTENEDOR PRINCIPAL ===== */
+.home-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh; /* asegura altura completa sin huecos */
+}
+
+/* ===== NAVBAR ===== */
+.navbar {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  height: 80px;
+  padding: 0 25px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.navbar-logo {
+  height: 120px;
+  width: auto;
+}
+
+/* ===== CONTENIDO PRINCIPAL ===== */
+.home-content {
+  flex: 1; /* ocupa todo el espacio disponible entre navbar y footer */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4rem;
+  padding: 0 40px;
+}
+
+/* --- COLUMNA IZQUIERDA --- */
+.left-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.home-title {
+  color: #fff;
+  font-size: 2.5rem;
+  font-family: "Georgia", serif;
+  margin-bottom: 20px;
+}
+
+.home-image {
+  width: 500px;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+  margin-bottom: 20px;
+}
+
+.home-button {
+  background-color: #e11d48;
+  color: #fff;
+  border: none;
+  font-weight: bold;
+  border-radius: 8px;
+  padding: 12px 26px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: 0.3s ease;
+}
+
+.home-button:hover {
+  background-color: #be123c;
+  transform: scale(1.05);
+}
+
+/* --- COLUMNA DERECHA --- */
+.right-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== CARD UNIFICADA ===== */
+.glass-card {
+  width: 300px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 16px 20px;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  transition: all 0.3s ease;
+  text-align: center;
+  height: fit-content;
+}
+
+.glass-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  margin: 12px 0;
+}
+
+/* TITULOS Y TEXTO */
+.glass-card h2 {
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+}
+
+.glass-card ul,
+.glass-card p {
+  font-size: 0.9rem;
+  line-height: 1.4;
+  list-style: none;
+  padding-left: 0;
+  margin: 2px 0;
+  text-align: center;
+}
+
+/* ===== FOOTER ===== */
+.contact-footer {
+  background: linear-gradient(180deg, rgba(21, 21, 21, 0.95), #1a0e0e);
+  color: #fff;
+  text-align: center;
+  padding: 12px 0;
+  font-size: 0.85rem;
+  box-shadow: 0 -1px 6px rgba(0, 0, 0, 0.4);
+  margin-top: auto; /* 🔥 empuja el footer al fondo sin dejar espacio */
+}
+
+.contact-footer h2 {
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.contact-footer p {
+  margin: 4px 0;
+  font-size: 0.8rem;
+  color: #ddd;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 992px) {
+  .home-content {
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .home-image {
+    width: 90%;
+    max-width: 400px;
+  }
+
+  .glass-card {
+    width: 240px;
+  }
+}

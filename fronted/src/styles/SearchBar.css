@@ -1,0 +1,50 @@
+/* CONTENEDOR DE BÚSQUEDA */
+.search-container {
+  display: flex;
+  align-items: center;
+  background: #474747;          /* gris más claro que #1e1e1e */
+  padding: 6px 10px;            /* más compacto */
+  border-radius: 8px;
+  width: 320px;                 /* más pequeño */
+  height: 38px;                 /* altura similar al botón regresar */
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  margin-top: 20px;             /* espacio arriba como el botón regresar */
+}
+
+/* ICONO */
+.search-icon {
+  color: #ccc;
+  font-size: 14px;
+  margin-right: 6px;
+}
+
+/* INPUT */
+.search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #fff;
+  outline: none;
+  font-size: 14px;
+}
+
+.search-input::placeholder {
+  color: #aaa;
+}
+
+/* BOTÓN */
+.search-button {
+  background: #e63946;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.search-button:hover {
+  background: #d62839;
+}

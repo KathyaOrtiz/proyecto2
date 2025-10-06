@@ -1,0 +1,97 @@
+/* CONTENEDOR PRINCIPAL */
+.registro-container {
+  min-height: 100vh;               /* que ocupe toda la pantalla */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;         /* centra vertical */
+  align-items: center;             /* centra horizontal */
+  text-align: center;
+}
+
+/* CONTENIDO */
+.registro-content {
+  display: flex;
+  align-items: stretch;   /* hace que vtab y formulario tengan misma altura */
+  justify-content: center;
+  gap: 0;                        /* que queden pegados */
+}
+
+/* VTABS */
+.vtabs {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 20px;
+  background: #383838;
+  border-radius: 10px 0 0 10px;
+  min-width: 220px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+
+  height: auto;           /* que se estire con el formulario */
+}
+
+.vtabs button {
+  padding: 14px;
+  font-size: 16px;
+  border: none;            /* sin bordes blancos */
+  border-radius: 6px;
+  background: #444;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.vtabs button.active {
+  background: #e63946;
+}
+
+/* FORMULARIO */
+.formulario {
+  padding: 25px;
+  background: #111;
+  border-radius: 0 10px 10px 0;   /* redondeo lado derecho */
+  width: 420px !important;        /* ancho fijo angosto */
+  min-width: unset !important;    /* quita el mínimo grande */
+  max-width: unset !important;    /* quita el máximo grande */
+  flex: none !important;          /* evita que se estire */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Inputs y selects */
+.formulario input,
+.formulario select {
+  display: block;
+  margin: 12px auto;
+  padding: 8px;                 /* más compacto */
+  width: 90%;
+  max-width: 320px;             /* todos del mismo tamaño */
+  border-radius: 6px;
+  border: none;                 /* sin líneas blancas */
+  background: #2b2b2b;
+  color: white;
+  font-size: 14px;
+}
+
+/* BOTONES */
+.form-buttons {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.form-buttons button {
+  padding: 10px 18px;
+  border: none;               /* sin líneas blancas */
+  border-radius: 6px;
+  background: #444;
+  color: white;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.form-buttons button:hover {
+  background: #666;
+}

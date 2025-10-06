@@ -1,0 +1,211 @@
+/* CONTENEDOR PRINCIPAL */
+.servicio-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 40px 20px;
+  background: linear-gradient(135deg, #1e1e1e, #2b2b2b, #3d1c1c);
+  color: white;
+}
+
+/* HEADER */
+.servicio-header {
+  width: 100%;
+  max-width: 950px;
+  display: flex;
+  justify-content: flex-end; /* ahora solo controla la búsqueda */
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+/* BOTÓN REGRESAR FIJO */
+.btn-back {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  background: #e63946;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 1000;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+.btn-back:hover {
+  background: #ff4d5e;
+  transform: translateY(-2px);
+}
+
+/* CONTENEDOR SEARCH */
+.search-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border-radius: 10px;
+  background: transparent !important; /* elimina el gris */
+  box-shadow: none !important;        /* quita sombra */
+  border: none !important;            /* elimina bordes si tuviera */
+}
+
+/* INPUT SEARCH */
+.search-bar {
+  border: none;
+  padding: 10px 14px;
+  border-radius: 10px;
+  width: 240px;
+  background: rgba(255, 255, 255, 0.15); /* fondo visible */
+  color: #fff;
+  font-size: 15px;
+  backdrop-filter: blur(8px); /* efecto glass */
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.search-bar:focus {
+  outline: none;
+  border: 1px solid #e63946;   /* borde rojo al enfocar */
+  box-shadow: 0 0 8px #e63946; /* glow */
+}
+
+.search-bar::placeholder {
+  color: #ddd; /* más visible */
+}
+
+
+
+
+/* TITULO */
+.servicio-container h1 {
+  margin: 20px 0 35px;
+  font-size: 2.3rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #fff;
+}
+
+/* FORM CARD GLASS */
+.form-servicio {
+  flex: 1;
+  padding: 40px;
+  background: rgba(17, 17, 17, 0.6);
+  border-radius: 16px;
+  min-width: 700px;
+  max-width: 950px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.form-servicio form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px 35px;
+  justify-items: center;
+}
+
+/* INPUTS Y SELECTS */
+.form-servicio input,
+.form-servicio select {
+  width: 100%;
+  max-width: 350px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: none;
+  background: rgba(43, 43, 43, 0.8);
+  color: #fff;
+  font-size: 15px;
+  transition: all 0.3s ease;
+}
+
+.form-servicio input:focus,
+.form-servicio select:focus {
+  outline: none;
+  border: 1px solid #e63946;
+  box-shadow: 0 0 8px #e63946;
+}
+
+/* LABELS */
+.form-servicio label {
+  font-size: 14px;
+  color: #ddd;
+  margin-bottom: 6px;
+  display: block;
+  text-align: left;
+}
+
+/* INPUT DATE */
+.date-input {
+  background: rgba(20, 20, 20, 0.9);
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.15);
+  padding: 12px 14px;
+  color: #fff;
+  transition: 0.3s;
+}
+.date-input:hover {
+  border-color: #e63946;
+}
+
+/* BOTONES */
+.form-buttons {
+  grid-column: span 2;
+  margin-top: 30px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.form-buttons button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(8px);
+}
+
+.form-buttons button:hover {
+  background: #e63946;
+  transform: translateY(-2px);
+}
+
+
+.sugerencias-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  background: #2b2b2b;
+  border: 1px solid #444;
+  border-radius: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 1000;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sugerencias-list li {
+  padding: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+  color: #fff;
+}
+
+.sugerencias-list li:hover {
+  background: #3a3a3a;
+}
+

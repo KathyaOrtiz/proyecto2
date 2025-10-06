@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Cliente {
+  id_cliente Int       @id @default(autoincrement())
+  nombre     String    @db.VarChar(100)
+  telefono   String    @db.VarChar(8)
+  direccion  String    @db.VarChar(150)
+  correo     String    @db.VarChar(100)
+
+  // Relaciones
+  motos   Motocicleta[]
+  citas   Cita[]
+}
+
+model Motocicleta {
+  id_moto  Int     @id @default(autoincrement())
+  marca    String  @db.VarChar(50)
+  modelo   String  @db.VarChar(50)
+  anio     Int
+  placa    String  @db.VarChar(6)
+
+  // FK
+  id_cliente Int
+  cliente    Cliente @relation(fields: [id_cliente], references: [id_cliente])
+
+  // Relaciones
+  citas     Cita[]
+  servicios Servicio[]
+}
+
+model Cita {
+  id_cita    Int     @id @default(autoincrement())
+  fecha_cita DateTime
+  hora_cita  DateTime
+  motivo     String  @db.VarChar(100)
+
+  // FK
+  id_cliente Int
+  id_moto    Int
+  cliente    Cliente     @relation(fields: [id_cliente], references: [id_cliente])
+  moto       Motocicleta @relation(fields: [id_moto], references: [id_moto])
+}
+
+model Servicio {
+  id_servicio       Int      @id @default(autoincrement())
+  descripcion       String   @db.Text
+  tipo_servicio     String   @db.VarChar(50)
+  fecha_ingreso     DateTime
+  fecha_salida      DateTime?
+  estado            String   @db.VarChar(30)
+  enlace_seguimiento String  @db.VarChar(255)
+
+  // FK
+  id_moto   Int
+  id_usuario Int
+  moto      Motocicleta @relation(fields: [id_moto], references: [id_moto])
+  usuario   Usuario     @relation(fields: [id_usuario], references: [id_usuario])
+
+  // Relaciones
+  detalles DetalleServicio[]
+}
+
+model DetalleServicio {
+  id_detalle  Int      @id @default(autoincrement())
+  cantidad    Int
+
+  // FK
+  id_servicio Int
+  id_repuesto Int
+  servicio    Servicio @relation(fields: [id_servicio], references: [id_servicio])
+  repuesto    Repuesto @relation(fields: [id_repuesto], references: [id_repuesto])
+}
+
+model Repuesto {
+  id_repuesto     Int     @id @default(autoincrement())
+  nombre          String  @db.VarChar(100)
+  descripcion     String  @db.VarChar(150)
+  stock           Int
+  precio_unitario Decimal
+
+  // Relaciones
+  detalles DetalleServicio[]
+}
+
+model Usuario {
+  id_usuario    Int     @id @default(autoincrement())
+  nombre_usuario String  @db.VarChar(50)
+  contrasena     String  @db.VarChar(100)
+  rol            String  @db.VarChar(20)
+
+  // Relaciones
+  servicios Servicio[]
+}
